@@ -1,5 +1,5 @@
 // Builds the plugin for Revenge Classic (Vendetta plugin API).
-// Output: dist/{manifest.json,index.js}, served as the plugin install URL.
+// Output: dist/{manifest.json,index.js,index.html}, served as the plugin install URL.
 
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
@@ -116,5 +116,35 @@ await writeFile(`${OutDir}/index.js`, code, 'utf8')
 manifest.main = 'index.js'
 manifest.hash = createHash('sha256').update(code).digest('hex')
 await writeFile(`${OutDir}/manifest.json`, JSON.stringify(manifest), 'utf8')
+
+// GitHub Pages serves 404 for a folder without an index page, so opening the install URL in a browser looks broken
+const escapeHtml = text =>
+	text.replace(
+		/[&<>"]/g,
+		char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[char],
+	)
+const name = escapeHtml(manifest.name)
+await writeFile(
+	`${OutDir}/index.html`,
+	`<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${name}</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:40rem;margin:2rem auto;padding:0 1rem}code{word-break:break-all}</style>
+</head>
+<body>
+<h1>${name}</h1>
+<p>${escapeHtml(manifest.description)}</p>
+<p>This is a Revenge Classic plugin. To install it, open the <b>Plugins</b> page in Revenge settings, use the install button, and paste this page's URL:</p>
+<p><code id="url"></code></p>
+<p><a href="manifest.json">manifest.json</a> · <a href="index.js">index.js</a></p>
+<script>document.getElementById('url').textContent = location.href.split(/[?#]/)[0]</script>
+</body>
+</html>
+`,
+	'utf8',
+)
 
 console.log(`\u2713 Built ${manifest.name} to ${OutDir}/`)
