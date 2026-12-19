@@ -13,6 +13,8 @@ Open the **Plugins** page in Revenge settings, use the install button, and paste
 https://piotrdeda.github.io/hide-call-buttons/
 ```
 
+Revenge reads `manifest.json` and `index.js` from that URL. Opening it in a browser shows a short page with the same instructions.
+
 ## Features
 
 Each option can be toggled in the plugin settings.
@@ -32,7 +34,7 @@ If no icon matches, the plugin falls back to the button positions the original p
 
 ```sh
 npm install
-npm run build        # dist/manifest.json and dist/index.js
+npm run build        # dist/manifest.json, dist/index.js and dist/index.html
 npm run lint         # Biome
 npm run lint:types   # TypeScript
 npm run serve        # serve dist/ on port 3000
